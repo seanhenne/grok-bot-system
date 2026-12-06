@@ -76,16 +76,35 @@ flowchart TB
   routines -->|"wake a bot"| reiki
   routines -->|"wake a bot"| shared
 
-  shared -->|"Scheduler is the single entry point"| calendars["Three Google Calendars"]
+  subgraph chans ["Channels the bots handle"]
+    direction TB
+    social["Social<br/>Facebook business pages and groups, Nextdoor, X"]
+    email["Email<br/>Three Gmail inboxes: personal, Reiki, Medicare"]
+    scheduling["Scheduling<br/>Three Google Calendars and Cal.com booking pages"]
+    forms["Website intake and contact forms on both sites"]
+    payments["Payments<br/>Stripe"]
+    records["Records<br/>Google Sheets CRM, separate for each business, via the Google Sheets connector<br/>updated from website intake forms, bookings, and messages<br/>Google Docs"]
+    creative["Creative<br/>Canva"]
+    tasks["Tasks<br/>TickTick"]
+  end
+
+  shared -->|"Scheduler is the single entry point"| scheduling
+  social -->|"outgoing message drafted and queued"| queued
+  email -->|"outgoing message drafted and queued"| queued
+  forms -->|"outgoing message drafted and queued"| queued
 
   medicare -->|"every bot reports new links"| linkArchive["Links: archive of every doc, sheet, and site link"]
   reiki -->|"every bot reports new links"| linkArchive
   shared -->|"every bot reports new links"| linkArchive
 
-  tools["Connected tools<br/>Gmail, three accounts; Drive; Docs; Sheets; Canva; Cal.com; Stripe; Cloudflare; TickTick; X<br/>Browser and desktop agent for Facebook, Nextdoor, and carrier portals"]
-  medicare --> tools
-  reiki --> tools
-  shared --> tools
+  medicare --> chans
+  reiki --> chans
+  shared --> chans
+
+  other["Also connected<br/>Drive; Cloudflare hosting and Pages Functions<br/>Browser and desktop agent for carrier portals, Facebook business pages and groups, and Nextdoor"]
+  medicare --> other
+  reiki --> other
+  shared --> other
 
   agents["Grok Build: cloud coding agents"]
   repos["Repo work<br/>website redesigns; a Pages Function that quotes in-home session prices from a client's address; the Android app; the GitHub repos"]
@@ -102,7 +121,7 @@ Any email, DM, or other client-facing message about the booking is drafted and q
 
 ### A Medicare question shows up on Nextdoor
 
-A routine watches Nextdoor for Medicare questions. Nextdoor has no API, so the watch goes through the browser and desktop agent. That agent is also how the bots reach Facebook and carrier portals.
+A routine watches Nextdoor for Medicare questions. Nextdoor has no API, so the watch goes through the browser and desktop agent. That agent is also how the bots reach Facebook business pages and groups, and carrier portals.
 
 The question stays on the Medicare lane. Medicare content is checked against CMS marketing rules and Florida rules, and it stays separate from Reiki content. Medicare Intake Compliance Bot does the intake and the CMS and Florida compliance checks.
 
@@ -114,13 +133,26 @@ Routines are saved prompts. A routine wakes a bot on a schedule, or on an event 
 
 Examples:
 
-- Daily email triage across three inboxes. Gmail is connected as three accounts.
+- Daily email triage across three Gmail inboxes: personal, Reiki, and Medicare.
 - A daily ops brief.
 - Calendar watchers that turn approved booking emails into calendar events.
 - Nextdoor Medicare-question watching.
-- Lead and CRM logging into Google Sheets. Sheets also hold trackers.
+- CRM updates. Each business has its own Google Sheets CRM. The bots update it from website intake forms, bookings, and messages, and they read and write it through the Google Sheets connector. Sheets also hold trackers.
 
-Sites with no API are handled by a browser and desktop agent: Facebook, Nextdoor, and carrier portals.
+Sites with no API are handled by a browser and desktop agent: Facebook business pages and groups, Nextdoor, and carrier portals.
+
+## Channels the bots handle
+
+The bots watch these channels, or a new item triggers them. They sort what comes in, draft replies and posts, schedule, and log. Every outgoing message is drafted and queued for Sean's approval under the approval lock.
+
+- **Social.** Facebook business pages and groups, Nextdoor, and X. Bots watch for new items, sort them, draft replies and posts, schedule posts, and log them.
+- **Email.** Three Gmail inboxes: personal, Reiki, and Medicare. New mail can trigger a routine. Bots sort it, draft replies, and log.
+- **Scheduling.** Three Google Calendars and Cal.com booking pages. Bots watch bookings, schedule the event, and log it. Scheduler is the single entry point for the three calendars.
+- **Website intake and contact forms.** Both sites. A new form triggers the bots. They sort the submission and draft a reply. Intake submissions are logged to that business's Google Sheets CRM.
+- **Payments.** Stripe payment links. Any outgoing message is drafted and queued for Sean's approval.
+- **Records.** Google Docs, and a Google Sheets CRM with a separate CRM for each business. The bots update each CRM from website intake forms, bookings, and messages. They read and write the CRM through the Google Sheets connector.
+- **Creative.** Canva. Medicare Media and Medicare Studio make the visuals. Posts that use them are drafted, scheduled, and queued for Sean's approval.
+- **Tasks.** TickTick. Bots sort, schedule, and log tasks.
 
 ## Guardrails and the approval lock
 
@@ -140,16 +172,18 @@ Connected tools:
 
 | Tool | Use |
 | --- | --- |
-| Gmail | Three accounts. Daily triage across three inboxes. Gmail triggers can wake a routine. |
+| Gmail | Three inboxes: personal, Reiki, and Medicare. Daily triage. A new message can wake a routine. Replies are drafted and queued for approval. |
 | Google Calendar | Three calendars. Scheduler is the only entry point. |
-| Google Drive, Docs, and Sheets | Connected. Sheets hold the CRM and trackers. |
+| Google Drive | Connected. |
+| Google Docs | Records. |
+| Google Sheets | A CRM for each business, read and written through the Google Sheets connector. The bots update it from website intake forms, bookings, and messages. Sheets also hold trackers. |
 | Canva | Visuals for Medicare Media and Medicare Studio. |
-| Cal.com | Booking. |
+| Cal.com | Booking pages. |
 | Stripe | Payment links. |
 | Cloudflare | Site hosting and Pages Functions. |
-| TickTick | Connected. |
-| X | Connected. |
-| Browser and desktop agent | Facebook, Nextdoor, and carrier portals, which have no API. |
+| TickTick | Tasks. Bots sort, schedule, and log them. |
+| X | Social channel, with Facebook business pages and groups and Nextdoor. |
+| Browser and desktop agent | Facebook business pages and groups, Nextdoor, and carrier portals, which have no API. |
 
 Related repositories:
 
@@ -162,3 +196,5 @@ Related repositories:
 The Android app is in progress for Google Play. Play Apps is the bot for that app. Grok Build does the repository work in the private `seanhenne/reiki-app` repo.
 
 GitHub-triggered auto-deploys are the next step for the sites. Cloudflare hosts the sites and runs Pages Functions.
+
+Sean plans to offer app and web development to other people and is interested in game development.

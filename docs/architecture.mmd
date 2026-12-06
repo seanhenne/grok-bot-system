@@ -25,16 +25,35 @@ flowchart TB
   routines -->|"wake a bot"| reiki
   routines -->|"wake a bot"| shared
 
-  shared -->|"Scheduler is the single entry point"| calendars["Three Google Calendars"]
+  subgraph chans ["Channels the bots handle"]
+    direction TB
+    social["Social<br/>Facebook business pages and groups, Nextdoor, X"]
+    email["Email<br/>Three Gmail inboxes: personal, Reiki, Medicare"]
+    scheduling["Scheduling<br/>Three Google Calendars and Cal.com booking pages"]
+    forms["Website intake and contact forms on both sites"]
+    payments["Payments<br/>Stripe"]
+    records["Records<br/>Google Sheets CRM, separate for each business, via the Google Sheets connector<br/>updated from website intake forms, bookings, and messages<br/>Google Docs"]
+    creative["Creative<br/>Canva"]
+    tasks["Tasks<br/>TickTick"]
+  end
+
+  shared -->|"Scheduler is the single entry point"| scheduling
+  social -->|"outgoing message drafted and queued"| queued
+  email -->|"outgoing message drafted and queued"| queued
+  forms -->|"outgoing message drafted and queued"| queued
 
   medicare -->|"every bot reports new links"| linkArchive["Links: archive of every doc, sheet, and site link"]
   reiki -->|"every bot reports new links"| linkArchive
   shared -->|"every bot reports new links"| linkArchive
 
-  tools["Connected tools<br/>Gmail, three accounts; Drive; Docs; Sheets; Canva; Cal.com; Stripe; Cloudflare; TickTick; X<br/>Browser and desktop agent for Facebook, Nextdoor, and carrier portals"]
-  medicare --> tools
-  reiki --> tools
-  shared --> tools
+  medicare --> chans
+  reiki --> chans
+  shared --> chans
+
+  other["Also connected<br/>Drive; Cloudflare hosting and Pages Functions<br/>Browser and desktop agent for carrier portals, Facebook business pages and groups, and Nextdoor"]
+  medicare --> other
+  reiki --> other
+  shared --> other
 
   agents["Grok Build: cloud coding agents"]
   repos["Repo work<br/>website redesigns; a Pages Function that quotes in-home session prices from a client's address; the Android app; the GitHub repos"]
