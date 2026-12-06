@@ -1,0 +1,41 @@
+flowchart TB
+  sean["Sean Henne"]
+  grok["Grok Bot: chief of staff and router"]
+  sean -->|"directs the team"| grok
+
+  queued["Email, DM, or client-facing message, drafted and queued"] -->|"approval lock: Sean approves the send"| sean
+
+  grok -->|"hands the job to the right bot"| medicare
+  grok -->|"hands the job to the right bot"| reiki
+  grok -->|"hands the job to the right bot"| shared
+  grok -->|"launches cloud coding agents"| agents
+
+  medicare["Medicare lane<br/>Lead, Manager, Intake Compliance, Media, Studio, Web Design, Plan Table, Coach"]
+  reiki["Reiki lane<br/>Lead, Manager, Overflow, Intake Compliance"]
+  shared["Shared<br/>Scheduler, Business Finance, Links, Play Apps, Health and Personal Lead, Personal Facebook"]
+
+  coord["Bots message each other and read each other's transcripts"]
+  medicare --- coord
+  reiki --- coord
+  shared --- coord
+
+  routines["About 25 routines<br/>saved prompts on a schedule, a Gmail trigger, or a webhook"]
+  routines -->|"wake a bot"| grok
+  routines -->|"wake a bot"| medicare
+  routines -->|"wake a bot"| reiki
+  routines -->|"wake a bot"| shared
+
+  shared -->|"Scheduler is the single entry point"| calendars["Three Google Calendars"]
+
+  medicare -->|"every bot reports new links"| linkArchive["Links: archive of every doc, sheet, and site link"]
+  reiki -->|"every bot reports new links"| linkArchive
+  shared -->|"every bot reports new links"| linkArchive
+
+  tools["Connected tools<br/>Gmail, three accounts; Drive; Docs; Sheets; Canva; Cal.com; Stripe; Cloudflare; TickTick; X<br/>Browser and desktop agent for Facebook, Nextdoor, and carrier portals"]
+  medicare --> tools
+  reiki --> tools
+  shared --> tools
+
+  agents["Grok Build: cloud coding agents"]
+  repos["Repo work<br/>website redesigns; a Pages Function that quotes in-home session prices from a client's address; the Android app; the GitHub repos"]
+  agents --> repos
